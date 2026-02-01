@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Header, Footer } from '@/components';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -27,7 +27,7 @@ import {
     MessageSquare
 } from 'lucide-react';
 
-export default function ProfilePage() {
+function ProfileContent() {
     const { user, isAuthenticated } = useAuth();
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -170,5 +170,17 @@ export default function ProfilePage() {
             {/* Mobile Bottom Navigation */}
             <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
+    );
+}
+
+export default function ProfilePage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-slate-200 border-t-emerald-600 rounded-full animate-spin"></div>
+            </div>
+        }>
+            <ProfileContent />
+        </Suspense>
     );
 }
