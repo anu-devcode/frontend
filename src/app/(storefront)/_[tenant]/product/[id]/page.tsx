@@ -40,9 +40,10 @@ export default function TenantProductDetailPage() {
   // Related products logic
   const relatedProducts = useMemo(() => {
     return seedProducts
-      .filter(p => p.id !== productId && p.category === product.category)
+      .filter(p => p.id !== productId && (typeof p.category === 'string' ? p.category : p.category.name) === (typeof product.category === 'string' ? product.category : product.category.name))
       .slice(0, 4);
   }, [productId, product.category]);
+
 
   const handleAddToCart = () => {
     addToCart(product.id, quantity);
@@ -132,8 +133,9 @@ export default function TenantProductDetailPage() {
               <div>
                 <div className="flex items-center gap-4 mb-6">
                   <span className="px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-widest">
-                    Category: {product.category}
+                    Category: {typeof product.category === 'string' ? product.category : product.category.name}
                   </span>
+
                   <div className="flex items-center gap-1 text-amber-400">
                     <Star className="w-4 h-4 fill-current" />
                     <Star className="w-4 h-4 fill-current" />
@@ -233,7 +235,8 @@ export default function TenantProductDetailPage() {
             <div className="flex items-end justify-between mb-12">
               <div>
                 <h2 className="text-4xl font-black text-slate-900 mb-2">Related Harvest</h2>
-                <p className="text-slate-500 font-bold uppercase text-xs tracking-widest">More from the {product.category} collection</p>
+                <p className="text-slate-500 font-bold uppercase text-xs tracking-widest">More from the {typeof product.category === 'string' ? product.category : product.category.name} collection</p>
+
               </div>
               <Link href="/#products" className="hidden sm:flex items-center gap-2 text-emerald-600 font-black text-sm group">
                 View Entire Catalog

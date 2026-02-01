@@ -62,7 +62,10 @@ export default function TenantDashboardPage() {
                   <tr key={p.id}>
                     <TD className="text-sm font-medium text-slate-900">{p.name}</TD>
                     <TD className="text-xs font-mono text-slate-500">{p.sku}</TD>
-                    <TD className="text-xs text-slate-600">{p.category}</TD>
+                    <TD className="text-xs text-slate-600">
+                      {typeof p.category === 'string' ? p.category : p.category.name}
+                    </TD>
+
                   </tr>
                 ))}
               </TBody>

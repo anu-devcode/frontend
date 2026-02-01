@@ -5,13 +5,14 @@ export type Product = {
   tenantId?: string;
   name: string;
   slug: string;
-  description: string;
+  description?: string;
   price: number;
   stock: number;
-  sku: string;
+  inventory?: { available: number; reserved: number; damaged: number };
+  sku?: string;
   categoryId?: string;
   category: string | { id: string; name: string; slug: string };
-  status: ProductStatus;
+  status: ProductStatus | string;
   retail: { enabled: boolean; price: number; unit: string; minOrder: number };
   bulk: { enabled: boolean; price: number; unit: string; minOrder: number };
   /** Simple emoji/image token for mock display */
@@ -21,4 +22,7 @@ export type Product = {
   compareAtPrice?: number;
   avgRating?: number;
   reviewCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
 };
+

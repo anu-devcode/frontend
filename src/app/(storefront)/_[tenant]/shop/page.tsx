@@ -14,16 +14,17 @@ export default function TenantShopPage() {
 
   const filteredProducts = allProducts.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.category.toLowerCase().includes(searchQuery.toLowerCase())
+    (p.description || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (typeof p.category === 'string' ? p.category : p.category.name).toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const categories = Array.from(new Set(allProducts.map((p) => p.category)));
+  const categories = Array.from(new Set(allProducts.map((p) => typeof p.category === 'string' ? p.category : p.category.name)));
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const displayProducts = selectedCategory
-    ? filteredProducts.filter((p) => p.category === selectedCategory)
+    ? filteredProducts.filter((p) => (typeof p.category === 'string' ? p.category : p.category.name) === selectedCategory)
     : filteredProducts;
+
 
   return (
     <div className="space-y-8">
@@ -47,8 +48,8 @@ export default function TenantShopPage() {
                 key={cat}
                 onClick={() => setSelectedCategory(selectedCategory === cat ? null : cat)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${selectedCategory === cat
-                    ? 'bg-white text-[color:var(--tenant-primary)]'
-                    : 'bg-white/20 backdrop-blur text-white hover:bg-white/30'
+                  ? 'bg-white text-[color:var(--tenant-primary)]'
+                  : 'bg-white/20 backdrop-blur text-white hover:bg-white/30'
                   }`}
               >
                 {cat}
@@ -102,8 +103,9 @@ export default function TenantShopPage() {
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {displayProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product as any} />
             ))}
+
           </div>
         </>
       )}

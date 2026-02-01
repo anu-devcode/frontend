@@ -194,7 +194,8 @@ export function SearchComponent() {
                                                     {product.name}
                                                 </h4>
                                                 <div className="flex items-center gap-2 mt-0.5">
-                                                    <span className="text-xs font-medium text-slate-500">{product.category?.name || 'Product'}</span>
+                                                    <span className="text-xs font-medium text-slate-500">{typeof product.category === 'string' ? product.category : product.category?.name || 'Product'}</span>
+
                                                     <span className="w-1 h-1 rounded-full bg-slate-300"></span>
                                                     <span className="text-xs font-bold text-emerald-600">
                                                         ${product.price.toFixed(2)}

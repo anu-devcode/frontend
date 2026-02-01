@@ -26,7 +26,8 @@ export default function TenantCartPage() {
     try {
       // Mock businessType for now, this would usually come from user profile
       const result = await api.calculateDiscounts(promoCode, items, 'RETAIL');
-      setEvaluation(result);
+      setEvaluation(result as any);
+
       setPromoSuccess(`Promotion "${promoCode}" applied!`);
     } catch (error: any) {
       setPromoError(error.message || "Invalid promotion code");

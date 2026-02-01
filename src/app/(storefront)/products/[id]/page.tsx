@@ -102,7 +102,8 @@ export default function ProductDetailPage({ params: paramsPromise }: { params: P
                                 <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">Live Stock</span>
                             </div>
                             <div className="grid grid-cols-1 gap-3">
-                                {(product.warehouseStock || [
+                                {((product as any).warehouseStock || [
+
                                     { warehouse: { name: 'Addis Ababa Central', city: 'Addis Ababa' }, stock: 450 },
                                     { warehouse: { name: 'Nazreth Hub', city: 'Adama' }, stock: 120 },
                                     { warehouse: { name: 'Mekelle Storage', city: 'Mekelle' }, stock: 0 },

@@ -22,29 +22,12 @@ export interface StaffMember {
 
 export interface Category { id: string; name: string; slug: string; description?: string; _count?: { products: number }; }
 
-export interface Product {
-    id: string;
-    name: string;
-    slug: string;
-    description?: string;
-    price: number;
-    stock: number;
-    inventory: { available: number; reserved: number; damaged: number };
-    sku?: string;
-    categoryId?: string;
-    category?: Category;
-    status?: string;
-    retail: { enabled: boolean; price: number; unit: string; minOrder: number };
-    bulk: { enabled: boolean; price: number; unit: string; minOrder: number };
-    images?: string[];
-    avgRating?: number;
-    reviewCount?: number;
-    compareAtPrice?: number;
-    tenantId?: string;
-    createdAt: string;
-    updatedAt: string;
-    [key: string]: any;
+export interface Product extends GlobalProduct {
+    // API specific extensions
+    category: string | { id: string; name: string; slug: string };
 }
+
+
 
 export interface Order {
     id: string;
@@ -185,7 +168,9 @@ export interface ContentBlock {
 }
 
 
+import { Product as GlobalProduct } from '@/types/product';
 import { seedProducts, tenants as seedTenants } from './mock-data';
+
 
 class ApiClient {
     private tenantId: string | null = null;
@@ -201,8 +186,10 @@ class ApiClient {
             id: p.category.toLowerCase().replace(/\s+/g, '-'),
             name: p.category,
             slug: p.category.toLowerCase().replace(/\s+/g, '-')
-        } : p.category,
+        } : (p.category as any),
+        status: p.status || 'active',
         retail: p.retail || { enabled: true, price: p.price, unit: 'pcs', minOrder: 1 },
+
         bulk: p.bulk || { enabled: true, price: Math.floor(p.price * 0.9), unit: 'box', minOrder: 10 },
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
@@ -338,6 +325,37 @@ class ApiClient {
     constructor() {
         // No-op constructor for now
     }
+
+    // --- NEW METHODS FOR DASHBOARD/ADMIN ---
+    async calculateDiscounts(promoCode: string, items: any[], businessType: string) {
+        return { totalDiscount: 0, itemDiscounts: items.map(i => ({ productId: i.productId, discount: 0 })) };
+    }
+
+
+    async getAutomationRules() { return this.automationRules; }
+    async getAutomationLogs() { return this.automationLogs; }
+    async createAutomationRule(data: any) {
+        const newRule = { id: Math.random().toString(36).substr(2, 9), ...data, createdAt: new Date().toISOString() };
+        this.automationRules.push(newRule);
+        return newRule;
+    }
+    async updateAutomationRule(id: string, data: any) {
+        this.automationRules = this.automationRules.map(r => r.id === id ? { ...r, ...data } : r);
+        return this.automationRules.find(r => r.id === id);
+    }
+    async deleteAutomationRule(id: string) {
+        this.automationRules = this.automationRules.filter(r => r.id !== id);
+        return { success: true };
+    }
+
+    async getDeliveries() { return this.deliveries; }
+    async getStockAuditLogs(productId?: string) {
+        return productId ? this.auditLogs.filter(l => l.productId === productId) : this.auditLogs;
+    }
+    async getPayments() { return this.payments; }
+    async getPromotions() { return this.promotions; }
+    async getReviews() { return this.reviews; }
+
 
     setTenantId(tenantId: string) {
         this.tenantId = tenantId;
@@ -562,12 +580,16 @@ class ApiClient {
             stock: data.stock || 0,
             categoryId: data.categoryId,
             inventory: { available: data.stock || 0, reserved: 0, damaged: 0 },
+            status: 'active',
+            category: data.categoryId || 'General',
             retail: data.retail || { enabled: true, price: data.price || 0, unit: 'kg', minOrder: 1 },
+
             bulk: data.bulk || { enabled: false, price: 0, unit: 'quintal', minOrder: 1 },
             images: data.images || [],
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
         };
+
         this.products = [newProduct, ...this.products];
         return newProduct;
     }

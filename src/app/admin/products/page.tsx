@@ -78,8 +78,9 @@ export default function AdminProductsPage() {
                 api.getCategories()
             ]);
 
-            const combinedProducts = (pData as any[]).length > 0 ? (pData as any as Product[]) : seedProducts;
+            const combinedProducts = (pData as any[]).length > 0 ? (pData as any as Product[]) : (seedProducts as any as Product[]);
             setProducts(combinedProducts);
+
             setCategories(cData as any);
         } catch (error) {
             console.error('Failed to load data:', error);
@@ -112,7 +113,8 @@ export default function AdminProductsPage() {
             stock: product.stock.toString(),
             sku: product.sku || '',
             categoryId: product.categoryId || '',
-            categoryName: (product as any).category || 'Pulses & Grains',
+            categoryName: typeof product.category === 'string' ? product.category : product.category?.name || 'Pulses & Grains',
+
             images: product.images || [],
             retail: {
                 enabled: product.retail.enabled,
@@ -158,12 +160,13 @@ export default function AdminProductsPage() {
             };
 
             if (isEditing) {
-                const updated = await api.updateProduct(isEditing, payload as any);
+                const updated = await api.updateProduct(isEditing, payload as any) as Product;
                 setProducts(products.map(p => p.id === isEditing ? updated : p));
             } else {
-                const newProduct = await api.createProduct(payload as any);
+                const newProduct = await api.createProduct(payload as any) as Product;
                 setProducts([newProduct, ...products]);
             }
+
 
             resetForm();
         } catch (error) {
@@ -504,8 +507,9 @@ export default function AdminProductsPage() {
                                                 <div className="flex items-center gap-3 mt-2">
                                                     <span className="text-[9px] font-black text-slate-400 font-mono uppercase bg-slate-100 px-1.5 py-0.5 rounded tracking-tighter shadow-sm">{p.sku || 'NO-SKU'}</span>
                                                     <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-black uppercase">
-                                                        <Layers className="w-3 h-3" /> {typeof (p as any).category === 'object' ? (p as any).category?.name : (p as any).category || 'General'}
+                                                        <Layers className="w-3 h-3" /> {typeof p.category === 'object' ? (p.category as any).name : p.category || 'General'}
                                                     </span>
+
                                                 </div>
                                             </div>
                                         </div>
